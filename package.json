@@ -1,0 +1,26 @@
+{
+  "name": "novabank-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NovaBank simulated digital banking platform (monorepo root)",
+  "scripts": {
+    "dev": "concurrently -n SERVER,CLIENT -c blue,yellow \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm run build:server && npm run build:client",
+    "build:server": "npm --prefix server run build",
+    "build:client": "npm --prefix client run build",
+    "typecheck": "npm --prefix server run typecheck:all && npm --prefix client run typecheck",
+    "test": "npm --prefix server test && npm --prefix client test",
+    "prisma:validate": "npm --prefix server run prisma:validate",
+    "prisma:generate": "npm --prefix server run prisma:generate",
+    "prisma:migrate": "npm --prefix server run prisma:migrate",
+    "prisma:seed": "npm --prefix server run prisma:seed",
+    "db:check": "npm --prefix server run db:check",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

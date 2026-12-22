@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NovaBank">
+  <rect width="64" height="64" rx="14" fill="#0B1F3A" />
+  <rect x="6" y="6" width="52" height="52" rx="10" fill="none" stroke="#C9A24B" stroke-width="2" stroke-opacity="0.7" />
+  <path d="M20 46V18h5.6l12.8 18.2V18H44v28h-5.6L25.6 27.8V46H20z" fill="#C9A24B" />
+</svg>
