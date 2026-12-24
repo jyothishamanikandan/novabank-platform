@@ -47,10 +47,13 @@ const options: swaggerJsdoc.Options = {
       },
     },
   },
-  // Resolve relative to __dirname so OpenAPI specs work in both tsx dev (src/) and compiled dist/
+  // Swagger uses glob paths with forward slashes. Resolve from __dirname so these
+  // patterns work in both tsx development (src/) and compiled production (dist/).
   apis: [
-    path.resolve(__dirname, '../app.{ts,js}'),
-    path.resolve(__dirname, '../modules/**/*.routes.{ts,js}'),
+    path.resolve(__dirname, '../app.ts').replace(/\\/g, '/'),
+    path.resolve(__dirname, '../app.js').replace(/\\/g, '/'),
+    path.resolve(__dirname, '../modules/**/*.routes.ts').replace(/\\/g, '/'),
+    path.resolve(__dirname, '../modules/**/*.routes.js').replace(/\\/g, '/'),
   ],
 };
 

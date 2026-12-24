@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AccountsPage } from '../pages/customer/AccountsPage';
 import { CustomerDashboardPage } from '../pages/customer/CustomerDashboardPage';
 import { DesignSystemPage } from '../pages/customer/DesignSystemPage';
 import { ModulePlaceholderPage } from '../pages/customer/ModulePlaceholderPage';
+import { TransactionsPage } from '../pages/customer/TransactionsPage';
 import { LandingPage } from '../pages/public/LandingPage';
 import { LoginPage } from '../pages/public/LoginPage';
 import { RegisterPage } from '../pages/public/RegisterPage';
@@ -28,11 +30,9 @@ export function AppRouter() {
         <Route
           path="/accounts"
           element={
-            <ModulePlaceholderPage
-              title="Accounts"
-              phase="Phase 2"
-              description="Full checking, savings, and business account CRUD backed by PostgreSQL will be connected in Phase 2."
-            />
+            <ProtectedRoute>
+              <AccountsPage />
+            </ProtectedRoute>
           }
         />
         <Route
@@ -58,11 +58,9 @@ export function AppRouter() {
         <Route
           path="/transactions"
           element={
-            <ModulePlaceholderPage
-              title="Transaction History"
-              phase="Phase 3"
-              description="Full server-paginated ledger history with date, category, and direction filters will be implemented in Phase 3."
-            />
+            <ProtectedRoute>
+              <TransactionsPage />
+            </ProtectedRoute>
           }
         />
         <Route

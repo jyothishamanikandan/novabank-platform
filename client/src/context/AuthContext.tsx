@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { loginRequest, logoutRequest, refreshRequest, registerRequest } from '../api/authApi';
 import { setAccessToken } from '../api/client';
 import type { AuthUser, LoginPayload, RegisterPayload } from '../types/auth';
@@ -17,18 +25,20 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const sessionRevision = useRef(0);
 
   useEffect(() => {
     let active = true;
+    const revisionAtStart = sessionRevision.current;
     // Attempt silent session restore from httpOnly refresh cookie on app mount
     refreshRequest()
       .then((session) => {
-        if (!active) return;
+        if (!active || sessionRevision.current !== revisionAtStart) return;
         setAccessToken(session.accessToken);
         setUser(session.user);
       })
       .catch(() => {
-        if (!active) return;
+        if (!active || sessionRevision.current !== revisionAtStart) return;
         setAccessToken(null);
         setUser(null);
       })
@@ -43,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (payload: LoginPayload) => {
     const session = await loginRequest(payload);
+    sessionRevision.current += 1;
     setAccessToken(session.accessToken);
     setUser(session.user);
     return session.user;
@@ -50,12 +61,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (payload: RegisterPayload) => {
     const session = await registerRequest(payload);
+    sessionRevision.current += 1;
     setAccessToken(session.accessToken);
     setUser(session.user);
     return session.user;
   }, []);
 
   const logout = useCallback(async () => {
+    sessionRevision.current += 1;
     try {
       await logoutRequest();
     } finally {

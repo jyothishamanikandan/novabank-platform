@@ -1,11 +1,11 @@
 import { FiBriefcase, FiCreditCard, FiTrendingUp } from 'react-icons/fi';
-import type { DemoAccount } from '../../data/demoData';
+import type { DashboardAccount } from '../../types/dashboard';
 import { formatCurrency } from '../../utils/formatters';
 import { StatusBadge } from '../common/StatusBadge';
 
 export interface AccountCardProps {
-  account: DemoAccount;
-  onSelect?: (account: DemoAccount) => void;
+  account: DashboardAccount;
+  onSelect?: (account: DashboardAccount) => void;
 }
 
 export function AccountCard({ account, onSelect }: AccountCardProps) {
@@ -49,11 +49,23 @@ export function AccountCard({ account, onSelect }: AccountCardProps) {
             </div>
           </div>
         </div>
-        {account.apy ? (
-          <StatusBadge label={account.apy} tone="gold" />
-        ) : (
-          <StatusBadge label={account.status === 'ACTIVE' ? 'Active' : 'Frozen'} tone={account.status === 'ACTIVE' ? 'success' : 'warning'} dot />
-        )}
+        <StatusBadge
+          label={
+            account.status === 'ACTIVE'
+              ? 'Active'
+              : account.status === 'FROZEN'
+                ? 'Frozen'
+                : 'Closed'
+          }
+          tone={
+            account.status === 'ACTIVE'
+              ? 'success'
+              : account.status === 'FROZEN'
+                ? 'warning'
+                : 'neutral'
+          }
+          dot
+        />
       </div>
 
       <div className="d-flex align-items-end justify-content-between">
@@ -62,12 +74,14 @@ export function AccountCard({ account, onSelect }: AccountCardProps) {
             Available Balance
           </div>
           <div className="fs-5 fw-bold tabular-nums" style={{ color: 'var(--nb-navy)' }}>
-            {formatCurrency(account.balance)}
+            {formatCurrency(account.balance, account.currency)}
           </div>
         </div>
         <div className="text-end text-muted" style={{ fontSize: '0.72rem' }}>
           Daily limit
-          <div className="fw-semibold tabular-nums text-dark">{formatCurrency(account.dailyLimit)}</div>
+          <div className="fw-semibold tabular-nums text-dark">
+            {formatCurrency(account.dailyLimit, account.currency)}
+          </div>
         </div>
       </div>
     </div>

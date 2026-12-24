@@ -82,6 +82,13 @@ describe('Auth pages and route guards', () => {
 
   it('logs in successfully and navigates to /dashboard', async () => {
     vi.mocked(authApi.loginRequest).mockResolvedValueOnce(sampleSession);
+    let rejectRefresh!: (reason: Error) => void;
+    vi.mocked(authApi.refreshRequest).mockImplementationOnce(
+      () =>
+        new Promise<AuthSessionResponse>((_resolve, reject) => {
+          rejectRefresh = reject;
+        })
+    );
     renderWithProviders('/login');
 
     fireEvent.change(screen.getByLabelText(/Email Address/i), {
@@ -97,6 +104,12 @@ describe('Auth pages and route guards', () => {
         email: 'claire.bennett@novabank.demo',
         password: 'StrongPassword!9',
       });
+    });
+    expect(await screen.findByText('Welcome back, Claire')).toBeInTheDocument();
+
+    rejectRefresh(new Error('No session'));
+
+    await waitFor(() => {
       expect(screen.getByText('Protected Dashboard View')).toBeInTheDocument();
     });
   });

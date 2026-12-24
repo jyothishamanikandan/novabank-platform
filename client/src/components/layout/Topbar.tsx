@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { FiBell, FiChevronsLeft, FiChevronsRight, FiLogOut, FiMenu, FiSearch } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { DEMO_CUSTOMER } from '../../data/demoData';
 import { useToast } from '../../context/ToastContext';
 import { StatusBadge } from '../common/StatusBadge';
 
@@ -21,11 +20,11 @@ export function Topbar({ pageTitle, collapsed, onToggleCollapse, onOpenMobile }:
 
   const displayName = user?.profile
     ? `${user.profile.firstName} ${user.profile.lastName}`
-    : user?.email ?? DEMO_CUSTOMER.fullName;
+    : user?.email ?? '';
   const initials = user?.profile
     ? `${user.profile.firstName[0] ?? ''}${user.profile.lastName[0] ?? ''}`.toUpperCase()
-    : DEMO_CUSTOMER.initials;
-  const roleLabel = user ? (user.role === 'ADMIN' ? 'Administrator' : 'Customer') : DEMO_CUSTOMER.tier;
+    : user?.email?.slice(0, 2).toUpperCase() ?? '';
+  const roleLabel = user ? (user.role === 'ADMIN' ? 'Administrator' : 'Customer') : '';
 
   const handleLogout = async () => {
     await logout();

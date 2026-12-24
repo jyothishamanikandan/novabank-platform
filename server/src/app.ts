@@ -10,6 +10,11 @@ import { swaggerSpec } from './config/swagger';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
 import { requestIdMiddleware } from './middlewares/requestId';
 import { authRouter } from './modules/auth/auth.routes';
+import { accountsRouter } from './modules/accounts/accounts.routes';
+import { dashboardRouter } from './modules/dashboard/dashboard.routes';
+import { transactionsRouter } from './modules/transactions/transactions.routes';
+import { beneficiariesRouter } from './modules/beneficiaries/beneficiaries.routes';
+import { transfersRouter } from './modules/transfers/transfers.routes';
 
 export function createApp() {
   const app = express();
@@ -86,6 +91,11 @@ export function createApp() {
 
   // Feature routes under /api/v1/*
   app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/accounts', accountsRouter);
+  app.use('/api/v1/dashboard', dashboardRouter);
+  app.use('/api/v1/transactions', transactionsRouter);
+  app.use('/api/v1/beneficiaries', beneficiariesRouter);
+  app.use('/api/v1/transfers', transfersRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

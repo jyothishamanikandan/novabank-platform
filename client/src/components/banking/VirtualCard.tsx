@@ -1,8 +1,11 @@
 import { FiWifi } from 'react-icons/fi';
-import type { DemoCard } from '../../data/demoData';
+import type { DashboardCard } from '../../types/dashboard';
 
 export interface VirtualCardProps {
-  card: DemoCard;
+  card: Pick<
+    DashboardCard,
+    'cardType' | 'maskedNumber' | 'cardholderName' | 'expiry' | 'brand' | 'variant'
+  >;
 }
 
 export function VirtualCard({ card }: VirtualCardProps) {

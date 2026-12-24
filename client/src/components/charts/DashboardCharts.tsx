@@ -10,10 +10,16 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { CashFlowPoint, SpendingSlice } from '../../data/demoData';
+import type { CashFlowPoint, SpendingBreakdownItem } from '../../types/dashboard';
 import { formatCurrency } from '../../utils/formatters';
 
-export function CashFlowChart({ data }: { data: CashFlowPoint[] }) {
+export function CashFlowChart({
+  data,
+  currency,
+}: {
+  data: CashFlowPoint[];
+  currency: string;
+}) {
   return (
     <div style={{ width: '100%', height: 270 }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -34,10 +40,17 @@ export function CashFlowChart({ data }: { data: CashFlowPoint[] }) {
             tick={{ fill: '#5D6F86', fontSize: 12 }}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`}
+            tickFormatter={(v: number) =>
+              new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency,
+                notation: 'compact',
+                maximumFractionDigits: 0,
+              }).format(v)
+            }
           />
           <Tooltip
-            formatter={(value: number | string) => formatCurrency(value)}
+            formatter={(value: number | string) => formatCurrency(value, currency)}
             contentStyle={{
               backgroundColor: '#FFFFFF',
               borderColor: '#DCE3EC',
@@ -68,7 +81,13 @@ export function CashFlowChart({ data }: { data: CashFlowPoint[] }) {
   );
 }
 
-export function SpendingBreakdownChart({ data }: { data: SpendingSlice[] }) {
+export function SpendingBreakdownChart({
+  data,
+  currency,
+}: {
+  data: SpendingBreakdownItem[];
+  currency: string;
+}) {
   const total = data.reduce((sum, item) => sum + item.value, 0);
 
   return (
@@ -90,7 +109,7 @@ export function SpendingBreakdownChart({ data }: { data: SpendingSlice[] }) {
               ))}
             </Pie>
             <Tooltip
-              formatter={(value: number | string) => formatCurrency(value)}
+              formatter={(value: number | string) => formatCurrency(value, currency)}
               contentStyle={{
                 backgroundColor: '#FFFFFF',
                 borderColor: '#DCE3EC',
@@ -114,7 +133,8 @@ export function SpendingBreakdownChart({ data }: { data: SpendingSlice[] }) {
                 <span className="text-muted">{slice.name}</span>
               </div>
               <div className="fw-semibold tabular-nums">
-                {formatCurrency(slice.value)} <span className="text-muted fw-normal">({pct}%)</span>
+                {formatCurrency(slice.value, currency)}{' '}
+                <span className="text-muted fw-normal">({pct}%)</span>
               </div>
             </div>
           );
