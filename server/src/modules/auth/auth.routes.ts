@@ -1,8 +1,10 @@
 import { UserRole } from '@prisma/client';
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
+import { allowedOrigins } from '../../config/env';
 import { authenticate, authorize } from '../../middlewares/auth';
 import { authRateLimiter } from '../../middlewares/rateLimit';
 import { validate } from '../../middlewares/validate';
+import { AppError } from '../../utils/AppError';
 import { asyncHandler } from '../../utils/asyncHandler';
 import {
   adminCheckHandler,
@@ -15,6 +17,15 @@ import {
 import { loginSchema, registerSchema } from './auth.validator';
 
 const authRouter = Router();
+
+const requireAllowedOrigin: RequestHandler = (req, _res, next) => {
+  const origin = req.get('Origin');
+  if (!origin || !allowedOrigins.includes(origin)) {
+    next(new AppError('Origin not allowed.', 403));
+    return;
+  }
+  next();
+};
 
 /**
  * @openapi
@@ -84,8 +95,9 @@ authRouter.post(
  *     responses:
  *       200: { description: Session refreshed }
  *       401: { description: Missing, expired, or revoked refresh token }
+ *       403: { description: Origin is missing or not allowed }
  */
-authRouter.post('/refresh', asyncHandler(refreshHandler));
+authRouter.post('/refresh', requireAllowedOrigin, asyncHandler(refreshHandler));
 
 /**
  * @openapi
@@ -95,8 +107,9 @@ authRouter.post('/refresh', asyncHandler(refreshHandler));
  *     tags: [Auth]
  *     responses:
  *       200: { description: Signed out successfully }
+ *       403: { description: Origin is missing or not allowed }
  */
-authRouter.post('/logout', asyncHandler(logoutHandler));
+authRouter.post('/logout', requireAllowedOrigin, asyncHandler(logoutHandler));
 
 /**
  * @openapi

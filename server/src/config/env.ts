@@ -23,3 +23,4 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+export const allowedOrigins = env.CORS_ORIGIN.split(',').map((origin) => origin.trim());

@@ -15,7 +15,7 @@ export const REFRESH_COOKIE_NAME = 'novabank_refresh_token';
 function buildRefreshCookieOptions(expiresAt?: Date): CookieOptions {
   return {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
     secure: env.NODE_ENV === 'production',
     path: '/api/v1/auth',
     ...(expiresAt ? { expires: expiresAt } : {}),

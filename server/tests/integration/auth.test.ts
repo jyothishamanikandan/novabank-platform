@@ -129,9 +129,11 @@ const { db, mockPrisma } = vi.hoisted(() => {
 vi.mock('../../src/config/prisma', () => ({ prisma: mockPrisma }));
 
 import { createApp } from '../../src/app';
+import { allowedOrigins, env } from '../../src/config/env';
 import { signAccessToken } from '../../src/utils/tokens';
 
 const app = createApp();
+const allowedOrigin = allowedOrigins[0];
 
 const validRegistration = {
   firstName: 'Claire',
@@ -140,6 +142,19 @@ const validRegistration = {
   phone: '+1-555-0142',
   password: 'StrongPassword!9',
 };
+
+async function withNodeEnv<T>(
+  nodeEnv: 'development' | 'test' | 'production',
+  run: () => Promise<T>
+): Promise<T> {
+  const previous = env.NODE_ENV;
+  env.NODE_ENV = nodeEnv;
+  try {
+    return await run();
+  } finally {
+    env.NODE_ENV = previous;
+  }
+}
 
 describe('Authentication & RBAC API', () => {
   beforeEach(() => {
@@ -288,28 +303,91 @@ describe('Authentication & RBAC API', () => {
     const reg = await agent.post('/api/v1/auth/register').send(validRegistration);
     const originalCookie = reg.headers['set-cookie'][0];
 
-    const refreshed = await agent.post('/api/v1/auth/refresh');
+    const refreshed = await agent
+      .post('/api/v1/auth/refresh')
+      .set('Origin', allowedOrigin);
     expect(refreshed.status).toBe(200);
     expect(refreshed.body.data.accessToken).toBeTruthy();
+    expect(refreshed.headers['set-cookie'][0]).toContain('novabank_refresh_token=');
     expect(db.refreshTokens[0].revokedAt).not.toBeNull();
 
     // Replaying the revoked old cookie must fail
     const replay = await request(app)
       .post('/api/v1/auth/refresh')
+      .set('Origin', allowedOrigin)
       .set('Cookie', originalCookie);
     expect(replay.status).toBe(401);
   });
 
-  it('revokes refresh token and clears cookie on /logout', async () => {
+  it('rejects refresh and logout requests with untrusted or missing origins', async () => {
     const agent = request.agent(app);
     await agent.post('/api/v1/auth/register').send(validRegistration);
 
-    const out = await agent.post('/api/v1/auth/logout');
-    expect(out.status).toBe(200);
-    expect(db.refreshTokens[0].revokedAt).not.toBeNull();
-    expect(out.headers['set-cookie'][0]).toContain('novabank_refresh_token=;');
+    const untrustedRefresh = await agent
+      .post('/api/v1/auth/refresh')
+      .set('Origin', 'https://untrusted.example');
+    expect(untrustedRefresh.status).toBe(403);
 
-    const afterLogout = await agent.post('/api/v1/auth/refresh');
-    expect(afterLogout.status).toBe(401);
+    const missingRefreshOrigin = await agent.post('/api/v1/auth/refresh');
+    expect(missingRefreshOrigin.status).toBe(403);
+
+    const untrustedLogout = await agent
+      .post('/api/v1/auth/logout')
+      .set('Origin', 'https://untrusted.example');
+    expect(untrustedLogout.status).toBe(403);
+
+    const missingLogoutOrigin = await agent.post('/api/v1/auth/logout');
+    expect(missingLogoutOrigin.status).toBe(403);
+    expect(db.refreshTokens[0].revokedAt).toBeNull();
+  });
+
+  it('sets production cookie attributes and clears the cookie with matching attributes', async () => {
+    await withNodeEnv('production', async () => {
+      const reg = await request(app).post('/api/v1/auth/register').send(validRegistration);
+      const issuedCookie = reg.headers['set-cookie'][0] as string;
+      const cookieHeader = issuedCookie.split(';')[0];
+      expect(issuedCookie).toMatch(/;\s*HttpOnly/i);
+      expect(issuedCookie).toMatch(/;\s*Secure/i);
+      expect(issuedCookie).toMatch(/;\s*SameSite=None/i);
+      expect(issuedCookie).toMatch(/;\s*Path=\/api\/v1\/auth/i);
+      expect(issuedCookie).not.toMatch(/;\s*Domain=/i);
+
+      const out = await request(app)
+        .post('/api/v1/auth/logout')
+        .set('Origin', allowedOrigin)
+        .set('Cookie', cookieHeader);
+      expect(out.status).toBe(200);
+      expect(db.refreshTokens[0].revokedAt).not.toBeNull();
+
+      const clearedCookie = out.headers['set-cookie'][0] as string;
+      expect(clearedCookie).toContain('novabank_refresh_token=;');
+      expect(clearedCookie).toMatch(/;\s*HttpOnly/i);
+      expect(clearedCookie).toMatch(/;\s*Secure/i);
+      expect(clearedCookie).toMatch(/;\s*SameSite=None/i);
+      expect(clearedCookie).toMatch(/;\s*Path=\/api\/v1\/auth/i);
+      expect(clearedCookie).not.toMatch(/;\s*Domain=/i);
+
+      const afterLogout = await request(app)
+        .post('/api/v1/auth/refresh')
+        .set('Origin', allowedOrigin)
+        .set('Cookie', cookieHeader);
+      expect(afterLogout.status).toBe(401);
+    });
+  });
+
+  it('uses development cookie attributes', async () => {
+    await withNodeEnv('development', async () => {
+      const res = await request(app)
+        .post('/api/v1/auth/register')
+        .send(validRegistration);
+
+      expect(res.status).toBe(201);
+      const cookie = res.headers['set-cookie'][0] as string;
+      expect(cookie).toMatch(/;\s*HttpOnly/i);
+      expect(cookie).not.toMatch(/;\s*Secure/i);
+      expect(cookie).toMatch(/;\s*SameSite=Lax/i);
+      expect(cookie).toMatch(/;\s*Path=\/api\/v1\/auth/i);
+      expect(cookie).not.toMatch(/;\s*Domain=/i);
+    });
   });
 });

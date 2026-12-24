@@ -5,7 +5,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import swaggerUi from 'swagger-ui-express';
 import { checkDatabaseConnection } from './config/dbHealth';
-import { env } from './config/env';
+import { allowedOrigins, env } from './config/env';
 import { swaggerSpec } from './config/swagger';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler';
 import { requestIdMiddleware } from './middlewares/requestId';
@@ -26,7 +26,6 @@ export function createApp() {
     })
   );
 
-  const allowedOrigins = env.CORS_ORIGIN.split(',').map((origin) => origin.trim());
   app.use(
     cors({
       origin: allowedOrigins,
