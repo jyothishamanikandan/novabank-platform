@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AccountsPage } from '../pages/customer/AccountsPage';
+import { BeneficiariesPage } from '../pages/customer/BeneficiariesPage';
 import { CustomerDashboardPage } from '../pages/customer/CustomerDashboardPage';
 import { DesignSystemPage } from '../pages/customer/DesignSystemPage';
 import { ModulePlaceholderPage } from '../pages/customer/ModulePlaceholderPage';
@@ -38,11 +39,9 @@ export function AppRouter() {
         <Route
           path="/beneficiaries"
           element={
-            <ModulePlaceholderPage
-              title="Beneficiaries"
-              phase="Phase 2"
-              description="Saved payee management with search and pagination will be implemented in Phase 2."
-            />
+            <ProtectedRoute>
+              <BeneficiariesPage />
+            </ProtectedRoute>
           }
         />
         <Route
