@@ -4,6 +4,7 @@ import { BeneficiariesPage } from '../pages/customer/BeneficiariesPage';
 import { CustomerDashboardPage } from '../pages/customer/CustomerDashboardPage';
 import { DesignSystemPage } from '../pages/customer/DesignSystemPage';
 import { ModulePlaceholderPage } from '../pages/customer/ModulePlaceholderPage';
+import { TransfersPage } from '../pages/customer/TransfersPage';
 import { TransactionsPage } from '../pages/customer/TransactionsPage';
 import { LandingPage } from '../pages/public/LandingPage';
 import { LoginPage } from '../pages/public/LoginPage';
@@ -47,11 +48,9 @@ export function AppRouter() {
         <Route
           path="/transfers"
           element={
-            <ModulePlaceholderPage
-              title="Fund Transfers"
-              phase="Phase 3"
-              description="Atomic internal and simulated external transfers with idempotency keys will be implemented in Phase 3."
-            />
+            <ProtectedRoute>
+              <TransfersPage />
+            </ProtectedRoute>
           }
         />
         <Route
