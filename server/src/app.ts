@@ -15,6 +15,7 @@ import { dashboardRouter } from './modules/dashboard/dashboard.routes';
 import { transactionsRouter } from './modules/transactions/transactions.routes';
 import { beneficiariesRouter } from './modules/beneficiaries/beneficiaries.routes';
 import { transfersRouter } from './modules/transfers/transfers.routes';
+import { cardsRouter } from './modules/cards/cards.routes';
 
 export function createApp() {
   const app = express();
@@ -95,6 +96,7 @@ export function createApp() {
   app.use('/api/v1/transactions', transactionsRouter);
   app.use('/api/v1/beneficiaries', beneficiariesRouter);
   app.use('/api/v1/transfers', transfersRouter);
+  app.use('/api/v1/cards', cardsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
