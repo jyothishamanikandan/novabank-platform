@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AccountsPage } from '../pages/customer/AccountsPage';
 import { BeneficiariesPage } from '../pages/customer/BeneficiariesPage';
+import { CardsPage } from '../pages/customer/CardsPage';
 import { CustomerDashboardPage } from '../pages/customer/CustomerDashboardPage';
 import { DesignSystemPage } from '../pages/customer/DesignSystemPage';
 import { ModulePlaceholderPage } from '../pages/customer/ModulePlaceholderPage';
@@ -74,11 +75,9 @@ export function AppRouter() {
         <Route
           path="/cards"
           element={
-            <ModulePlaceholderPage
-              title="Card Management"
-              phase="Phase 4"
-              description="Virtual card issuance, freeze/unfreeze controls, and spend toggles will be implemented in Phase 4."
-            />
+            <ProtectedRoute>
+              <CardsPage />
+            </ProtectedRoute>
           }
         />
         <Route
